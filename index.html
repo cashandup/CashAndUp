@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KASH APP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101116;color:white;font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#191a22;border-bottom:1px solid #30313b}
+.logo{font-size:27px;font-weight:900;color:#a8ff60}
+main{padding:18px;padding-bottom:100px;max-width:650px;margin:auto}
+h2{margin-top:8px}
+.card{background:#1d1f29;border:1px solid #30323d;border-radius:17px;padding:18px;margin:13px 0}
+.balance{font-size:36px;font-weight:bold;margin:10px 0;color:#a8ff60}
+button{border:0;border-radius:11px;padding:13px 17px;background:#a8ff60;color:#111;font-weight:bold;font-size:15px;cursor:pointer;margin:5px 3px}
+button:disabled{opacity:.4}
+.secondary{background:#30323d;color:white}
+nav{position:fixed;bottom:0;left:0;right:0;background:#191a22;display:flex;justify-content:space-around;padding:10px 3px;z-index:5;border-top:1px solid #343540}
+nav button{background:transparent;color:#bbb;font-size:11px;padding:8px 4px;margin:0}
+nav button.active{color:#a8ff60}
+.page{display:none}
+.page.active{display:block}
+.small{color:#aaa;font-size:13px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.item button{flex-shrink:0}
+#cow{font-size:55px;text-align:center;padding:20px}
+.road{background:#343640;border-radius:8px;padding:9px;margin:7px 0;text-align:center}
+#message{color:#a8ff60;min-height:22px}
+</style>
+</head>
+<body>
+<header><div class="logo">KASH APP</div><div class="small">Твій ігровий простір</div></header>
+<main>
+
+<section id="home" class="page active">
+<h2>Головна</h2>
+<div class="card">
+<div class="small">Твій баланс</div>
+<div class="balance"><span id="balance">100</span> 🪙</div>
+<button onclick="claim()">Забрати щоденний бонус +1</button>
+<p class="small" id="daily">Бонус доступний щодня.</p>
+<button class="secondary" onclick="show('topup')">Поповнення</button>
+</div>
+<div class="card">
+<h3>Ласкаво просимо!</h3>
+<p>Грай, відкривай кейси та збирай нагороди.</p>
+</div>
+</section>
+
+<section id="cases" class="page">
+<h2>Кейси</h2>
+<p class="small">Кожен кейс відкриває фіксовану нагороду.</p>
+<div id="caseList"></div>
+</section>
+
+<section id="cowgame" class="page">
+<h2>🐮 Корівка</h2>
+<div class="card">
+<div id="cow">🐮</div>
+<p style="text-align:center">Пройди якомога більше доріг і не потрап під машину!</p>
+<div id="roads"></div>
+<p id="cowStatus" style="text-align:center">Натисни «Почати».</p>
+<div style="text-align:center">
+<button onclick="startCow()">Почати</button>
+<button class="secondary" onclick="moveCow()">Вперед ⬆️</button>
+</div>
+<p class="small">Це гра на результат без ставок і грошових виграшів.</p>
+</div>
+</section>
+
+<section id="upgrades" class="page">
+<h2>Апгрейд</h2>
+<div class="card">
+<h3>⚡ Покращення</h3>
+<p>Тут збиратимуться покращення твого профілю.</p>
+<div class="item"><span>Рівень профілю: <b id="level">1</b></span>
+<button onclick="upgrade()">Покращити — 20 🪙</button></div>
+</div>
+</section>
+
+<section id="container" class="page">
+<h2>Контейнер</h2>
+<div class="card">
+<div style="font-size:65px;text-align:center">📦</div>
+<h3>Безкоштовний контейнер</h3>
+<p>Отримай один випадковий безкоштовний кейс.</p>
+<p class="small">Новачок — 85% · Профі — 10% · Експерт — 5%</p>
+<button onclick="spin()">Відкрити контейнер</button>
+<p id="containerResult"></p>
+</div>
+</section>
+
+<section id="topup" class="page">
+<h2>Поповнення</h2>
+<div class="card">
+<h3>Telegram Stars ⭐</h3>
+<p>Курс: 1 ⭐ = 2 🪙</p>
+<p class="small">Реальні платежі поки не підключені. Цей екран — демонстраційний.</p>
+</div>
+</section>
+
+<div id="message"></div>
+</main>
+<nav>
+<button class="active" onclick="show('home',this)">🏠<br>Головна</button>
+<button onclick="show('cases',this)">🎁<br>Кейси</button>
+<button onclick="show('cowgame',this)">🐮<br>Корівка</button>
+<button onclick="show('upgrades',this)">⚡<br>Апгрейд</button>
+<button onclick="show('container',this)">📦<br>Контейнер</button>
+</nav>
+
+<script>
+let balance=Number(localStorage.
+                   getItem('kashBalance')||100);
+let level=Number(localStorage.getItem('kashLevel')||1);
+let freeCase=localStorage.getItem('kashFreeCase')||'';
+let claimed=localStorage.getItem('kashDaily')||'';
+
+function save(){
+ localStorage.setItem('kashBalance',balance);
+ localStorage.setItem('kashLevel',level);
+ document.getElementById('balance').textContent=balance;
+ document.getElementById('level').textContent=level;
+}
+function show(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+}
+function claim(){
+ let today=new Date().toDateString();
+ if(claimed===today){alert('Ти вже забрав бонус сьогодні!');return}
+ balance++;claimed=today;
+ localStorage.setItem('kashDaily',claimed);
+ save();dailyStatus();
+}
+function dailyStatus(){
+ document.getElementById('daily').textContent=
+ claimed===new Date().toDateString()?'Бонус уже забрано сьогодні.':'Бонус доступний!';
+}
+let cases=[
+ {name:'Новачок',cost:9,reward:'Звичайний значок'},
+ {name:'Профі',cost:29,reward:'Значок профі'},
+ {name:'Експерт',cost:59,reward:'Рідкісний значок'},
+ {name:'Люкс',cost:109,reward:'Елітний значок'}
+];
+function renderCases(){
+ document.getElementById('caseList').innerHTML=cases.map((c,i)=>
+ <div class="card item"><div><b>${c.name}</b><p class="small">${c.cost} 🪙 · Нагорода: ${c.reward}</p></div><button onclick="openCase(${i})">Відкрити</button></div>
+ ).join('');
+}
+function openCase(i){
+ let c=cases[i];
+ if(balance<c.cost){alert('Недостатньо монет!');return}
+ balance-=c.cost;save();
+ alert('Ти відкрив кейс «'+c.name+'»! Твоя нагорода: '+c.reward+'.');
+}
+function spin(){
+ if(freeCase){alert('Ти вже отримав контейнер. Спочатку відкрий свій безкоштовний кейс у розділі «Кейси».');return}
+ let r=Math.random()*100;
+ freeCase=r<85?0:r<95?1:2;
+ let name=cases[freeCase].name;
+ document.getElementById('containerResult').textContent='Випав кейс: '+name+'! Тепер відкрий його у розділі «Кейси».';
+ localStorage.setItem('kashFreeCase',String(freeCase));
+}
+function upgrade(){
+ if(balance<20){alert('Не вистачає монет!');return}
+ balance-=20;level++;save();
+ alert('Рівень покращено!');
+}
+let road=0,playing=false;
+function drawRoads(){
+ document.getElementById('roads').innerHTML=
+ Array.from({length:8},(_,i)=>`<div class="road">${i<road?'🐮':'🚗'} Дорога ${i+1}</div>`).join('');
+}
+function startCow(){
+ road=0;playing=true;
+ document.getElementById('cowStatus').textContent='Гра почалася! Рухайся вперед.';
+ document.getElementById('cow').textContent='🐮';
+ drawRoads();
+}
+function moveCow(){
+ if(!playing){alert('Спочатку натисни «Почати»!');return}
+ road++;
+ if(Math.random()<0.22){
+ playing=false;
+ document.getElementById('cow').textContent='💥';
+ document.getElementById('cowStatus').textContent='Машина! Гра закінчена. Твій результат: '+(road-1)+' доріг.';
+ }else if(road>=8){
+ playing=false;
+ document.getElementById('cowStatus').textContent='Перемога! Ти пройшов усі 8 доріг!';
+ document.getElementById('cow').textContent='🏆🐮';
+ }else{
+ document.getElementById('cowStatus').textContent='Пройдено доріг: '+road;
+ }
+ drawRoads();
+}
+save();dailyStatus();renderCases();drawRoads();
+</script>
+</body>
+</html>
