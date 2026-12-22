@@ -1,0 +1,142 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CASH UP</title>
+<style>
+:root{--bg:#080d18;--card:#121a2b;--line:#24304a;--g:#2ee67a;--t:#e8eefc;--m:#8a97b5;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#152446,var(--bg) 60%) fixed;color:var(--t);font:15px system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:#080d18ee;border-bottom:1px solid var(--line);padding:8px 12px}
+.top{display:flex;justify-content:space-between;align-items:center}.logo{font:italic 900 24px system-ui}.logo b{color:var(--g)}
+nav{display:flex;gap:6px;overflow-x:auto;padding-top:8px}
+main{max-width:1100px;margin:auto;padding:14px}
+button,select,input{font:inherit;color:var(--t);background:#1b2640;border:1px solid var(--line);border-radius:9px;padding:9px 14px}
+button{cursor:pointer;font-weight:700;white-space:nowrap;box-shadow:0 3px 0 #0006}button:active{transform:translateY(3px);box-shadow:none}button:disabled{opacity:.4;cursor:default}
+.go{background:var(--g);color:#04160b;border:0}.on{border-color:var(--g);color:var(--g)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.c{background:var(--card);border:1px solid var(--line);border-bottom:3px solid var(--r,var(--line));border-radius:12px;padding:10px;text-align:center;transition:transform .2s}.c:hover{transform:translateY(-3px)}
+.c small{display:block;color:var(--m)}.c svg{width:100%;max-width:130px}
+.ico{font-size:46px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.reel{position:relative;overflow:hidden;background:#0b1121;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.reel:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:var(--g)}
+.strip{display:flex;width:max-content}.strip>div{width:140px;flex:none;padding:8px;text-align:center;border-bottom:4px solid var(--r);font-size:12px}.strip svg{width:110px}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.ring{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;position:relative}
+.ring i{position:absolute;inset:0;border-radius:50%}.ring b{position:relative;background:var(--bg);border-radius:50%;width:150px;height:150px;display:grid;place-items:center;font-size:26px}
+.needle{position:absolute;inset:0}.needle:before{content:"▼";position:absolute;left:calc(50% - 9px);top:-8px}
+.win{animation:w .8s 2}.lose{animation:l .4s 3}@keyframes w{50%{box-shadow:0 0 50px var(--g)}}@keyframes l{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--g);color:#04160b;padding:10px 18px;border-radius:10px;font-weight:700;display:none;z-index:5}
+@media(max-width:600px){.duel{grid-template-columns:1fr 1fr}.ring{grid-column:1/-1;grid-row:1;margin:auto}}
+.c{background:repeating-linear-gradient(135deg,#ffffff06 0 6px,transparent 6px 12px),linear-gradient(160deg,#1a2640,#0f1626);box-shadow:inset 0 1px #ffffff14,0 6px 16px #0005}
+.c svg{filter:drop-shadow(0 4px 5px #000a)}
+.garland{display:flex;justify-content:space-between;overflow:hidden;margin:4px -12px -8px;border-top:2px solid #2c5a3c}
+.garland i{width:9px;height:13px;border-radius:50%;background:var(--k);box-shadow:0 0 10px var(--k);animation:bl 1.4s infinite alternate}@keyframes bl{to{opacity:.3}}
+.snow{position:fixed;top:-20px;pointer-events:none;z-index:4;color:#fff;opacity:.6;animation:fall linear infinite}@keyframes fall{to{transform:translate(40px,105vh) rotate(360deg)}}
+.hero{border-radius:18px;padding:28px 16px;text-align:center;background:radial-gradient(circle at 15% 0,#b3203a,transparent 55%),radial-gradient(circle at 90% 100%,#0f7a4a,transparent 60%),#14203a;border:1px solid #ffffff2a}
+.hero h1{margin:6px 0;text-shadow:0 3px 12px #0008}.deco{font-size:40px}.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.stats div{background:#0006;border-radius:12px;padding:8px 16px}
+@media(prefers-reduced-motion:reduce){.snow{display:none}.garland i{animation:none}}
+.pic{width:100%;display:block;border-radius:18px;border:1px solid #ffffff2a}
+.feed{overflow:hidden;margin:12px 0}.feed>div{display:flex;width:max-content;animation:run 45s linear infinite}@keyframes run{to{transform:translateX(-50%)}}
+.feed .c{width:170px;margin-right:10px;flex:none}.feed svg{width:90px}
+.ava{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.ava.big{width:96px;height:96px}
+</style></head><body>
+<header><div class="top"><div class="logo">🎄 CASH <b>UP</b></div><div id="hud"></div></div><nav id="nav"></nav><div class="garland" id="gl"></div></header><main id="app"></main><div id="msg"></div>
+<script>
+const KEY='cashup_v1',$=s=>document.querySelector(s);
+const NAMES=`Daewoo Lanos,ZAZ Sens,Lada 2107,Fiat Panda,Dacia Sandero,Smart Fortwo,Renault Clio,Opel Corsa,Peugeot 208,Citroën C3,Kia Rio,Hyundai i20,Škoda Fabia,Volkswagen Polo,Toyota Yaris,Ford Fiesta,Suzuki Swift,Nissan Micra,Honda Jazz,Seat Ibiza,Toyota Corolla,Mazda 3,Volkswagen Golf,Ford Focus,Honda Civic,Kia Ceed,Škoda Octavia,Hyundai Elantra,Subaru Impreza,Mini Cooper,Mazda MX-5,Toyota Camry,Volkswagen Passat,Honda Accord,Toyota GR86,Ford Mustang,Volkswagen Golf GTI,Honda Civic Type R,Subaru WRX STI,Mitsubishi Lancer Evolution X,Nissan 370Z,BMW 330i,Audi A4,Mercedes-Benz C300,Lexus IS 350,Dodge Charger,Chevrolet Camaro SS,Toyota GR Supra,BMW M2,Audi S3,Ford Mustang GT,Dodge Challenger R/T,Alfa Romeo Giulia Quadrifoglio,BMW M3,Mercedes-AMG C63,Audi RS5,Lexus LC 500,Jaguar F-Type R,Chevrolet Corvette C8,Nissan GT-R,BMW M5,Audi RS7,Mercedes-AMG E63 S,Porsche 718 Cayman GT4,Dodge Challenger Hellcat,Porsche Panamera Turbo,Maserati MC20,Porsche 911 Carrera S,Audi R8 V10,Mercedes-AMG GT R,Aston Martin Vantage,Porsche 911 Turbo S,Acura NSX,McLaren 570S,Bentley Continental GT,Aston Martin DB12,Porsche 911 GT3 RS,Lamborghini Huracán,Ferrari Roma,McLaren 720S,Ferrari 488 Pista,Rolls-Royce Ghost,Ferrari F8 Tributo,Lamborghini Aventador SVJ,Rolls-Royce Phantom,Ferrari 812 Superfast,Ferrari SF90 Stradale,McLaren 765LT,Porsche Carrera GT,Lamborghini Revuelto,McLaren Senna,Porsche 918 Spyder,Ferrari Enzo,McLaren P1,Ferrari LaFerrari,Pagani Huayra,Koenigsegg Jesko,Bugatti Veyron,Pagani Utopia,Bugatti Chiron`.split(',');
+const R=[['Common','#9aa7bd',8],['Uncommon','#4fd18b',30],['Rare','#3b8cff',120],['Epic','#a45cff',600],['Legendary','#ffb020',3000],['Mythical','#ff3d6e',1e9]];
+const COL=[['червоний','#e5484d'],['синій','#3b82f6'],['жовтий','#f5c518'],['білий','#e8e8f0'],['зелений','#30a46c'],['сірий','#7d8799']];
+let last=0;const CARS=NAMES.map((n,i)=>{const p=last=Math.max(last+1,Math.round(20000**(i/(NAMES.length-1))));return{i,n,p,r:R.findIndex(x=>p<=x[2]),col:COL[i%6]}});
+const CATS=['Стартові','Бюджетні','Спортивні','Преміум','Суперкари','Елітні','Легендарні','Міфічні'];
+const CN='Перший ключ,Гаражний,Дворовий,Міський,Економ,Хетчбек,Седан,Дорожній,Дрифт,Турбо,Трек,Ралі,Комфорт,Бізнес,Гран-турер,Престиж,Суперкар,V10,V12,Карбон,Еліта,Рояль,Платина,Діамант,Легенда,Титан,Імперія,Корона,Міф,Фенікс,Галактика,Абсолют'.split(',');
+const ICONS=[...'🔑🧰🏠🏙🪙🚗🚙🛣💨🌀🏁⛰🛋💼🧭🎩🏎🔥⚡🖤💠👑🥈💎🏆🗿🏰🤴🐉🦅🌌♾'];
+const PR=[3,5,7,10,14,20,28,40,55,75,100,140,190,260,350,480,650,850,1100,1400,1800,2300,2900,3600,4300,5000,5800,6500,7200,8000,9000,10000];
+const CASES=PR.map((price,i)=>{let pool=CARS.filter(c=>c.p>=price*.2&&c.p<=price*8);const k0=Math.min(12,pool.length);pool=[...Array(k0)].map((_,j)=>pool[Math.round(j*(pool.length-1)/(k0-1))]);
+ let a=-6,b=8,w;for(let t=0;t<60;t++){const k=(a+b)/2;w=pool.map(c=>(c.p/price)**-k);const s=w.reduce((x,y)=>x+y);const ev=pool.reduce((x,c,j)=>x+c.p*w[j],0)/s;ev>price*.92?a=k:b=k}
+ const s=w.reduce((x,y)=>x+y);return{i,n:CN[i],ic:ICONS[i],price,cat:Math.floor(i/4),drops:pool.map((c,j)=>[c,w[j]/s])}});
+const MULT=[[0,.555],[1.5,.25],[2,.14],[3,.04],[10,.015]];
+const fresh=()=>({bal:20,keys:0,free:0,ava:'',id:'',lvl:0,cars:[],uid:1,daily:0,name:'Гравець',hc:[],hu:[],hr:[],hw:[],road:null,quick:false,st:{c3:0,all:0,up:0,win:0},got:[],trades:[]});
+let S=fresh();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Не вдалося зберегти прогрес')}};
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){S=JSON.parse(e.newValue);busy=false;render()}});
+const rnd=()=>crypto.getRandomValues(new Uint32Array(1))[0]/2**32;
+const pick=list=>{let x=rnd();for(const[v,p]of list){if((x-=p)<0)return v}return list.at(-1)[0]};
+const fmt=n=>n.toLocaleString('uk-UA')+' ⭐',sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function toast(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(m.t);m.t=setTimeout(()=>m.style.display='none',2500)}
+const svg=c=>{const d=c.r<2?'M6 36V25l18-3 14-13h38l16 14 20 4v9z':c.r<4?'M4 36l3-12 25-4 18-11h30l20 12 16 4v11z':'M2 36l8-11 36-6 20-9h18l22 14 13 3v9z';return`<svg viewBox="0 0 120 50" aria-hidden="true"><ellipse cx="60" cy="45" rx="56" ry="4" fill="#0007"/><path fill="${c.col[1]}" stroke="#fff6" d="${d}"/><path fill="#0004" d="M8 30h104v6H8z"/><path fill="#9fd8ff" d="M45 21l12-9h18l12 10z"/><path stroke="#fff9" stroke-width="2" d="M58 13l-8 8M16 27h30"/><path fill="#fff3a0" d="M108 27h6v4h-6z"/><path fill="#ff3348" d="M6 27h5v4H6z"/>${[28,92].map(x=>`<circle cx="${x}" cy="37" r="9" fill="#111"/><circle cx="${x}" cy="37" r="5" fill="#cbd3e6"/><path stroke="#556" d="M${x-5} 37h10M${x} 32v10"/>`).join('')}</svg>`};
+const card=(c,extra='')=>`<div class="c" style="--r:${R[c.r][1]}">${svg(c)}<b>${c.n}</b><small style="color:${R[c.r][1]}">${R[c.r][0]}</small><small>${c.col[0]}</small><div>${fmt(c.p)}</div>${extra}</div>`;
+const addCar=id=>S.cars.push({u:S.uid++,id});
+const total=()=>S.cars.reduce((a,x)=>a+CARS[x.id].p,0);
+const log=(k,t)=>{S[k].unshift(t);S[k].length=Math.min(S[k].length,30)};
+const hist=a=>a.length?a.map(t=>`<div class="c">${t}</div>`).join(''):'<p>Поки що порожньо. Зіграйте, і тут з’явиться історія.</p>';
+let page='home',busy=false,F={q:'',r:-1,sort:'desc'},cat=0,cur=null,up={a:null,t:null},bet=1,risk=0;
+function hud(){$('#hud').innerHTML=`${S.ava?`<img class="ava" src="${S.ava}" alt="">`:''}${esc(S.name)} · <b>${fmt(S.bal)}</b> · рівень ${S.lvl}/3`}
+const PAGES={home:'Головна',cases:'Кейси',garage:'Гараж',upg:'Апгрейдер',roul:'Рулетка',bonus:'🎁 Бонуси',trade:'🤝 Трейд',profile:'Профіль'};
+function render(){hud();$('#nav').innerHTML=Object.entries(PAGES).map(([k,v])=>`<button class="${k===page?'on':''}" onclick="go('${k}')">${v}</button>`).join('');$('#app').innerHTML=V[page]();tick()}
+function go(p){if(busy)return toast('Зачекайте завершення анімації');page=p;cur=null;render();scrollTo(0,0)}
+const caseCard=c=>`<div class="c"><div class="ico">${c.ic}</div><b>${c.n}</b><div>${fmt(c.price)}</div><button onclick="openPage(${c.i})">Переглянути</button></div>`;
+const V={
+home:()=>`${PIC}<div class="feed"><div>${feed()}</div></div><div class="row" style="justify-content:center">${['cases','upg','roul','bonus','trade','garage'].map(k=>`<button class="go" onclick="go('${k}')">${PAGES[k]}</button>`).join('')}</div><div class="row" style="justify-content:center"><button id="daily" class="go" onclick="daily()"></button></div><div class="grid">${freeCard()}</div>
+<h2>Останні автомобілі</h2><div class="grid">${S.cars.slice(-4).reverse().map(x=>card(CARS[x.id])).join('')||'<p>Почніть із безкоштовного кейса.</p>'}</div>`,
+cases:()=>{if(cur===null)return`<div class="row">${CATS.map((n,i)=>`<button class="${i===cat?'on':''}" onclick="cat=${i};render()">${n}</button>`).join('')}</div><div class="grid">${cat?'':freeCard()}${CASES.filter(c=>c.cat===cat).map(caseCard).join('')}</div>`;
+ const c=CASES[cur],rar=R.map((r,k)=>[r,c.drops.filter(d=>d[0].r===k).reduce((a,d)=>a+d[1],0)]).filter(x=>x[1]);
+ return`<button onclick="cur=null;render()">Назад до кейсів</button><h2>${c.ic} ${c.n}, ${fmt(c.price)}</h2>${c.price===3&&S.keys?`<p>🎟 Безкоштовних відкриттів: ${S.keys}</p>`:''}<div id="reels"></div><div class="row">${[1,3,5].map(n=>`<button class="go" onclick="openCase(${n})">Відкрити ×${n} за ${fmt(c.price*n)}</button>`).join('')}<label><input type="checkbox" ${S.quick?'checked':''} onchange="S.quick=this.checked;save()"> швидко</label></div><div class="grid" id="res"></div><p>${rar.map(x=>`<b style="color:${x[0][1]}">${x[0][0]}: ${(x[1]*100).toFixed(2)}%</b>`).join(' &nbsp; ')}</p><div class="grid">${c.drops.map(d=>card(d[0],`<small>шанс ${(d[1]*100).toFixed(3)}%</small>`)).join('')}</div>`},
+garage:()=>`<h2>Гараж: ${S.cars.length} авто, ${fmt(total())}</h2><div class="row"><input placeholder="Пошук" value="${esc(F.q)}" oninput="F.q=this.value;list()"><select onchange="F.r=+this.value;list()"><option value="-1">Усі рідкості</option>${R.map((r,i)=>`<option value="${i}" ${F.r===i?'selected':''}>${r[0]}</option>`).join('')}</select><select onchange="F.sort=this.value;list()"><option value="desc">Дорожчі спочатку</option><option value="asc" ${F.sort==='asc'?'selected':''}>Дешевші спочатку</option></select><button onclick="sellShown()">Продати всі показані</button></div><div class="grid" id="list">${gar()}</div>`,
+upg:()=>{const a=S.cars.find(x=>x.u===up.a),av=a&&CARS[a.id],opts=av?CARS.filter(c=>c.p>av.p):[];if(!opts.some(c=>c.i===up.t))up.t=opts[0]?.i??null;const t=up.t===null?null:CARS[up.t],ch=av&&t?chance(av,t):0,col=ch>50?'#2ee67a':ch>20?'#ffb020':'#ff3d6e';
+ return`<div class="duel" id="duel">${av?card(av):'<div class="c">Виберіть своє авто нижче</div>'}<div class="ring"><i style="background:conic-gradient(${col} ${ch}%,#24304a 0)"></i><span class="needle" id="needle"></span><b style="color:${col}">${ch.toFixed(2)}%</b></div>${t?card(t):'<div class="c">Ціль</div>'}</div>
+ <div class="row" style="justify-content:center"><button class="go" ${t?'':'disabled'} onclick="upgrade()">UPGRADE</button>${[2,3,5,10].map(m=>`<button ${t?'':'disabled'} onclick="mult(${m})">x${m}</button>`).join('')}</div>
+ ${t?`<label>Ціна цілі<input type="range" style="width:100%" min="${opts[0].i}" max="99" value="${t.i}" onchange="up.t=+this.value;render()"></label>`:''}
+ <h3>Ваше авто</h3><div class="grid">${S.cars.map(x=>card(CARS[x.id],`<button class="${x.u===up.a?'on':''}" onclick="selectCar(${x.u})">Вибрати</button>`)).join('')||'<p>Гараж порожній. Спочатку відкрийте кейс.</p>'}</div><h3>Останні апгрейди</h3>${hist(S.hu)}`},
+roul:()=>`<h2>Рулетка</h2><p>${MULT.map(m=>`x${m[0]}: ${+(m[1]*100).toFixed(1)}%`).join(' &nbsp; ')}</p><div id="reels"></div><div class="row"><input id="bet" type="number" min="1" step="1" value="${bet}"><button class="go" onclick="roulette()">Крутити</button></div>${hist(S.hr)}`,
+bonus:()=>`<h2>🎁 Завдання: +25 ⭐ за кожне</h2><div class="grid">${TASKS.map(([id,t,k,n])=>{const v=Math.min(S.st[k],n),done=S.got.includes(id);return`<div class="c"><div class="ico">🎁</div><b>${t}</b><progress max="${n}" value="${v}" style="width:100%"></progress><small>${v}/${n}</small><button class="go" ${done||v<n?'disabled':''} onclick="claim('${id}')">${done?'Отримано ✅':'Забрати 25 ⭐'}</button></div>`}).join('')}</div>`,
+trade:()=>`<h2>🤝 Трейд</h2>${DB?'':'<p>Трейд ще не налаштований: вставте адресу бази в const DB.</p>'}<div class="c">Твій код<h2>${S.id}</h2><button onclick="navigator.clipboard?.writeText(S.id).then(()=>toast('Скопійовано'))">Копіювати</button></div><h3>Надіслати авто другу</h3><select id="mine" style="max-width:100%">${S.cars.map(x=>`<option value="${x.u}">${CARS[x.id].n}, ${fmt(CARS[x.id].p)}</option>`).join('')}</select><div class="row"><input id="code" placeholder="Код друга" maxlength="6"><button class="go" onclick="offer()">Запропонувати обмін</button></div><h3>Пропозиції мені</h3><p>Виберіть вище авто, яке віддасте взамін.</p><button onclick="inbox()">Перевірити пропозиції</button><div id="in"></div><h3>Мої пропозиції</h3>${S.trades.map(t=>`<div class="c">Другу <b>${t.code}</b>: ${CARS[t.a].n}<div><button onclick="check('${t.code}')">Перевірити</button> <button onclick="cancel('${t.code}')">Скасувати</button></div></div>`).join('')||'<p>Немає активних пропозицій.</p>'}`,
+profile:()=>{const cost=[140,700,3500][S.lvl];return`<h2>Профіль</h2><div class="row">${S.ava?`<img class="ava big" src="${S.ava}" alt="">`:''}<label>Аватарка <input type="file" accept="image/*" onchange="avatar(this.files[0])"></label></div><div class="row">Нік: <input value="${esc(S.name)}" maxlength="20" onchange="S.name=this.value.trim()||'Гравець';save();hud()"></div><p>Баланс: ${fmt(S.bal)}. Авто: ${S.cars.length}. Вартість гаража: ${fmt(total())}.</p><p>Рівень ${S.lvl} з 3</p><progress max="3" value="${S.lvl}" style="width:100%"></progress><p>Кожен рівень множить шанс апгрейду ще на +5% від базового (зараз +${S.lvl*5}%). Рівень 1 також відкриває кнопку швидкого вибору найдешевшого авто для апгрейду.</p>${cost?`<button class="go" onclick="levelUp()">Купити рівень ${S.lvl+1} за ${fmt(cost)}</button>`:'<b>Максимальний рівень</b>'}${S.lvl?'<div class="row"><button onclick="cheapest()">Апгрейд найдешевшого авто</button></div>':''}<h3>Кейси</h3>${hist(S.hc)}<h3>Апгрейди</h3>${hist(S.hu)}<h3>Рулетка</h3>${hist(S.hr)}`}};
+const shown=()=>S.cars.filter(x=>{const c=CARS[x.id];return c.n.toLowerCase().includes(F.q.toLowerCase())&&(F.r<0||c.r===F.r)}).sort((a,b)=>(CARS[a.id].p-CARS[b.id].p)*(F.sort==='asc'?1:-1));
+const gar=()=>shown().map(x=>card(CARS[x.id],`<button onclick="sell([${x.u}])">Продати</button>`)).join('')||'<p>Тут немає авто. Відкрийте кейс або змініть фільтр.</p>';
+function list(){$('#list').innerHTML=gar()}
+function sell(ids){const gone=S.cars.filter(x=>ids.includes(x.u)),sum=gone.reduce((a,x)=>a+CARS[x.id].p,0);S.cars=S.cars.filter(x=>!ids.includes(x.u));S.bal+=sum;save();render();toast('Продано за '+fmt(sum))}
+function sellShown(){const l=shown();if(l.length&&confirm(`Продати ${l.length} авто?`))sell(l.map(x=>x.u))}
+function daily(){if(Date.now()-S.daily<864e5)return;S.daily=Date.now();S.bal++;save();render();toast('+1 ⭐')}
+function tick(){const f=$('#free');if(f){const w=Math.max(0,S.free+FREE_MS-Date.now());f.disabled=w>0;f.textContent=w?'Через '+new Date(w).toISOString().slice(14,19):'Відкрити безкоштовно'}const b=$('#daily');if(!b)return;const l=Math.max(0,S.daily+864e5-Date.now());b.disabled=l>0;b.textContent=l?'Наступний бонус через '+new Date(l).toISOString().slice(11,19):'Забрати щоденний бонус +1 ⭐'}
+setInterval(tick,1000);
+function openPage(i){if(busy)return;page='cases';cat=CASES[i].cat;cur=i;render();scrollTo(0,0)}
+async function spin(box,items,win,ms){const d=document.createElement('div');d.className='reel';const a=[...Array(40)].map((_,i)=>i===34?win:items[Math.floor(rnd()*items.length)]);d.innerHTML=`<div class="strip">${a.map(x=>`<div style="--r:${x.c}">${x.h}</div>`).join('')}</div>`;box.append(d);const s=d.firstChild;s.offsetWidth;const x=34*140+70-d.clientWidth/2;s.style.transition=`transform ${ms}ms cubic-bezier(.1,.7,.1,1)`;s.style.transform=`translateX(${-x}px)`;await sleep(ms+100)}
+const item=c=>({c:R[c.r][1],h:svg(c)+c.n});
+async function openCase(n){const c=CASES[cur];if(busy)return;const free=c.price===3?Math.min(S.keys,n):0,cost=c.price*(n-free);if(S.bal<cost)return toast('Недостатньо зірок');S.keys-=free;busy=true;S.bal-=cost;S.st.all+=n;if(c.price===3)S.st.c3+=n;hud();
+ const won=[...Array(n)].map(()=>pick(c.drops));won.forEach(x=>{addCar(x.i);log('hc',`${c.n}: ${x.n}, ${fmt(x.p)}`)});save();
+ $('#reels').innerHTML='';$('#res').innerHTML='';if(!S.quick)await Promise.all(won.map(x=>spin($('#reels'),c.drops.map(d=>item(d[0])),item(x),4500)));
+ $('#res').innerHTML=won.map(x=>card(x,'<b style="color:var(--g)">У гаражі</b>')).join('');busy=false}
+const chance=(a,t)=>Math.min(95,a.p/t.p*100*(1+.05*S.lvl));
+function selectCar(u){if(busy)return;up.a=u;up.t=null;render()}
+function mult(m){const a=CARS[S.cars.find(x=>x.u===up.a).id];up.t=CARS.filter(c=>c.p>a.p).reduce((b,c)=>Math.abs(c.p-a.p*m)<Math.abs(b.p-a.p*m)?c:b).i;render()}
+function cheapest(){const l=[...S.cars].sort((a,b)=>CARS[a.id].p-CARS[b.id].p).filter(x=>x.id<99);if(!l.length)return toast('Немає авто для апгрейду');up={a:l[0].u,t:null};go('upg')}
+async function upgrade(){const k=S.cars.findIndex(x=>x.u===up.a);if(busy||k<0||up.t===null)return;busy=true;const a=CARS[S.cars[k].id],t=CARS[up.t],ch=chance(a,t),roll=rnd()*100,ok=roll<ch;
+ S.st.up++;if(ok)S.st.win++;S.cars.splice(k,1);if(ok)addCar(t.i);log('hu',`${ok?'✅':'❌'} ${a.n} → ${t.n} (${ch.toFixed(2)}%)`);save();
+ const nd=$('#needle');nd.animate([{transform:'rotate(0)'},{transform:`rotate(${1800+roll*3.6}deg)`}],{duration:4000,easing:'cubic-bezier(.1,.7,.1,1)',fill:'forwards'});await sleep(4100);
+ $('#duel').classList.add(ok?'win':'lose');toast(ok?'Успіх! Отримано '+t.n:'Невдача. Авто втрачено');await sleep(1800);busy=false;up={a:null,t:null};render()}
+function takeBet(){const v=Number($('#bet').value);if(!Number.isInteger(v)||v<1||v>S.bal){toast('Ставка: ціле число від 1 до балансу');return 0}bet=v;S.bal-=v;return v}
+async function roulette(){if(busy)return;const v=takeBet();if(!v)return;busy=true;hud();const m=pick(MULT),win=Math.floor(v*m);S.bal+=win;log('hr',`Ставка ${v}, x${m}, виграш ${win} ⭐`);save();
+ const it=x=>({c:x>1?'#2ee67a':'#ff3d6e',h:`<h2>x${x}</h2>`});$('#reels').innerHTML='';await spin($('#reels'),MULT.map(x=>it(x[0])),it(m),4000);busy=false;render();toast(`x${m}: ${fmt(win)}`)}
+const PIC=`<svg class="pic" viewBox="0 0 320 160" role="img" aria-label="Новорічна ніч"><rect width="320" height="160" fill="#10235a"/><circle cx="270" cy="34" r="18" fill="#fff2b0"/>${[...Array(40)].map((_,i)=>`<circle cx="${i*83%320}" cy="${i*47%110}" r="${i%3*.5+.7}" fill="#fff"/>`).join('')}<path d="M0 125Q80 95 170 125T320 115V160H0z" fill="#dce9ff"/><path d="M75 25l25 35H88l26 34H98l28 36H24l28-36H36l26-34H50z" fill="#14804a"/><path fill="#6b4226" d="M68 130h14v14H68z"/><text x="75" y="30" font-size="22" text-anchor="middle">⭐</text>${[[65,55],[88,78],[60,90],[95,112],[50,115],[76,105]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="${['#ff3d6e','#ffd23f','#3b8cff'][i%3]}"/>`).join('')}<text x="135" y="147" font-size="28">🎁</text><text x="215" y="140" font-size="44">⛄</text><text x="165" y="65" font-size="34">🎅🦌</text></svg>`;
+const NICKS=['Dimon_228','Vlad4ik','Snizhok','ProDriver','Katya_UA','Max_Turbo','Bodya','Lis','Santa007','Nazar_GT','Olya','Kozak'];
+const any=a=>a[Math.floor(rnd()*a.length)];
+function feed(){const h=[...Array(12)].map(()=>{const k=any(CASES.slice(0,12)),c=pick(k.drops);return`<div class="c" style="--r:${R[c.r][1]}"><b>${any(NICKS)}</b><small>кейс «${k.n}»</small>${svg(c)}<small>${c.n}</small></div>`}).join('');return h+h}
+const FREE_MS=3e5;
+const freeCard=()=>`<div class="c"><div class="ico">🎁</div><b>Безкоштовний кейс</b><small>авто за 1 ⭐: 68%, за 2 ⭐: 2%, квиток на кейс за 3 ⭐: 30%</small><button id="free" class="go" onclick="openFree()"></button></div>`;
+function openFree(){if(busy||Date.now()-S.free<FREE_MS)return;S.free=Date.now();const x=rnd();let t;if(x<.3){S.keys++;t='квиток на кейс за 3 ⭐'}else{const id=x<.32?1:0;addCar(id);t=CARS[id].n+', '+fmt(CARS[id].p)}log('hc','Безкоштовний: '+t);save();render();toast('Випало: '+t)}
+function avatar(f){if(!f)return;const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const c=document.createElement('canvas'),m=Math.min(i.width,i.height);c.width=c.height=96;c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,96,96);S.ava=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(u);save();render()};i.onerror=()=>toast('Не вдалося відкрити фото');i.src=u}
+const TASKS=[['c3','Відкрий 100 кейсів за 3 ⭐','c3',100],['all','Відкрий 250 будь-яких кейсів','all',250],['up','Зроби 30 апгрейдів','up',30],['win','Виграй 10 апгрейдів','win',10]];
+function claim(id){const t=TASKS.find(x=>x[0]===id);if(S.got.includes(id)||S.st[t[2]]<t[3])return;S.got.push(id);S.bal+=25;save();render();toast('+25 ⭐')}
+const DB=''; // приклад: 'https://назва-default-rtdb.firebaseio.com'
+async function api(code,body,tag){const r=await fetch(`${DB}/trades/${code}.json`,body?{method:'PUT',headers:{'if-match':tag},body:JSON.stringify(body)}:{headers:{'X-Firebase-ETag':'true'}});if(!r.ok)throw 0;return{v:await r.json(),tag:r.headers.get('ETag')}}
+async function net(fn){if(busy)return;if(!DB)return toast('Спочатку налаштуйте базу');busy=true;try{await fn()}catch(e){toast('Помилка зв’язку, спробуйте ще раз')}busy=false;render()}
+const mine=()=>S.cars.find(x=>x.u===+$('#mine')?.value);
+const drop=u=>S.cars=S.cars.filter(x=>x.u!==u),forget=c=>S.trades=S.trades.filter(t=>t.code!==c);
+function offer(){const car=mine(),to=$('#code').value.trim().toUpperCase();if(!car)return toast('Немає авто');if(!/^[0-9A-Z]{6}$/.test(to)||to===S.id)return toast('Введіть код друга');net(async()=>{const o=await api(to);if(o.v&&o.v.s!=='closed')return toast('У друга вже є незавершений обмін');await api(to,{from:S.id,n:S.name,a:car.id,s:'open'},o.tag);drop(car.u);S.trades.push({code:to,a:car.id});save();toast('Надіслано')})}
+function inbox(){if(!DB||busy)return toast('Трейд не налаштований або зайнятий');api(S.id).then(o=>{const v=o.v;if(page==='trade')$('#in').innerHTML=v?.s==='open'&&CARS[v.a]?`<div class="c"><b>${esc(String(v.n))}</b> пропонує ${CARS[v.a].n}, ${fmt(CARS[v.a].p)}<div><button class="go" onclick="accept()">Обміняти</button></div></div>`:'<p>Нових пропозицій немає.</p>'}).catch(()=>toast('Помилка зв’язку'))}
+function accept(){const car=mine();if(!car)return toast('Виберіть своє авто');net(async()=>{const o=await api(S.id);if(o.v?.s!=='open'||!CARS[o.v.a])return toast('Обмін недоступний');if(!confirm(`Віддати ${CARS[car.id].n} і отримати ${CARS[o.v.a].n}?`))return;await api(S.id,{...o.v,b:car.id,s:'done'},o.tag);drop(car.u);addCar(o.v.a);save();toast('Обмін завершено')})}
+function check(code){net(async()=>{const o=await api(code);if(o.v?.s!=='done'||!CARS[o.v.b]||(o.v.from&&o.v.from!==S.id))return toast('Друг ще не прийняв');await api(code,{s:'closed'},o.tag);addCar(o.v.b);forget(code);save();toast('Отримано '+CARS[o.v.b].n)})}
+function cancel(code){net(async()=>{const o=await api(code);if(o.v?.s!=='open'||(o.v.from&&o.v.from!==S.id))return toast('Уже прийнято, натисніть «Перевірити»');await api(code,{s:'closed'},o.tag);addCar(o.v.a);forget(code);save()})}
+if(!S.id){S.id=Math.floor(rnd()*36**6).toString(36).toUpperCase().padStart(6,'0');save()}
+if(S.road){S.bal+=S.road.bet;S.road=null;save()}
+$('#gl').innerHTML=[...Array(24)].map((_,i)=>`<i style="--k:${['#ff3d6e','#ffd23f','#2ee67a','#3b8cff'][i%4]};animation-delay:${i%3*.4}s"></i>`).join('');
+for(let i=0;i<30;i++){const f=document.createElement('span');f.className='snow';f.textContent='❄';f.style.cssText=`left:${Math.random()*100}vw;font-size:${8+Math.random()*12}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*15}s`;document.body.append(f)}
+render();
+</script></body></html>
